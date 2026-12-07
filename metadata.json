@@ -1,0 +1,6 @@
+{
+  "name": "TASKORA – Smart Productivity Manager",
+  "description": "A futuristic, glassmorphic productivity and task management web application with Kanban board, interactive calendar, analytics, and localStorage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

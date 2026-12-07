@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TASKORA – Smart Productivity Manager</title>
+    <meta
+      name="description"
+      content="A futuristic, glassmorphic productivity and task management web application with Kanban board, interactive calendar, analytics, and localStorage persistence."
+    />
+    <meta property="og:title" content="TASKORA – Smart Productivity Manager" />
+    <meta
+      property="og:description"
+      content="A futuristic, glassmorphic productivity and task management web application with Kanban board, interactive calendar, analytics, and localStorage persistence."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Ambient particle backdrop -->
+    <canvas id="bg-particles" class="bg-particles" aria-hidden="true"></canvas>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Mobile sidebar backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div id="app-shell" class="app-shell">
+      <!-- Collapsible Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+          <a href="#dashboard" class="brand-lockup" data-nav-link="dashboard" aria-label="TASKORA Home">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="taskora-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#8B5CF6" />
+                    <stop offset="55%" stop-color="#6366F1" />
+                    <stop offset="100%" stop-color="#22D3EE" />
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#taskora-grad)" fill-opacity="0.16" stroke="url(#taskora-grad)" stroke-width="1.5" />
+                <path d="M11 12.5H25M18 12.5V25" stroke="url(#taskora-grad)" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M12.5 20.5L15.8 23.8L23.5 16" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="brand-text">TASKORA</span>
+          </a>
+
+          <button
+            id="sidebar-collapse-btn"
+            class="icon-btn sidebar-collapse-btn"
+            type="button"
+            aria-label="Toggle sidebar"
+            aria-expanded="true"
+            title="Collapse sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Workspace Views">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+            </span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="tasks">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </span>
+            <span class="nav-label">My Tasks</span>
+            <span class="nav-count" id="nav-count-tasks">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="today">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </span>
+            <span class="nav-label">Today</span>
+            <span class="nav-count" id="nav-count-today">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="upcoming">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <span class="nav-label">Upcoming</span>
+            <span class="nav-count" id="nav-count-upcoming">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="calendar">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+            <span class="nav-label">Calendar</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="kanban">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="5" height="14" rx="1.2" />
+                <rect x="10" y="4" width="5" height="9" rx="1.2" />
+                <rect x="17" y="4" width="4" height="16" rx="1.2" />
+              </svg>
+            </span>
+            <span class="nav-label">Kanban Board</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="analytics">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </span>
+            <span class="nav-label">Analytics</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="settings">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-theme-btn" class="sidebar-theme-btn" aria-label="Switch color theme">
+            <span class="nav-icon" id="sidebar-theme-icon" aria-hidden="true"></span>
+            <span class="nav-label" id="sidebar-theme-label">Light Mode</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="mobile-menu-btn"
+              class="icon-btn mobile-menu-btn"
+              type="button"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            <div class="topbar-breadcrumb">
+              <span class="breadcrumb-root">TASKORA</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 id="view-title" class="view-title">Dashboard</h1>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="global-search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="global-search-input"
+                class="global-search-input"
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+              />
+            </div>
+
+            <button type="button" id="add-task-btn" class="btn btn-primary ripple-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main-content" class="main-content">
+          <!-- 1. DASHBOARD VIEW -->
+          <section id="view-dashboard" class="view-panel active" aria-label="Dashboard">
+            <div class="hero-banner glass-card">
+              <div class="hero-copy">
+                <p id="dashboard-date" class="hero-date">Monday, December 7, 2026</p>
+                <h2 class="hero-greeting">Welcome back! Let's make today productive.</h2>
+                <p class="hero-subtitle" id="dashboard-summary-line">
+                  Organize priorities, track deadlines, and stay ahead of your schedule.
+                </p>
+              </div>
+              <div class="hero-progress-wrap">
+                <div class="progress-ring-container" aria-label="Overall completion progress">
+                  <svg class="progress-ring" width="124" height="124" viewBox="0 0 124 124">
+                    <defs>
+                      <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#8B5CF6" />
+                        <stop offset="100%" stop-color="#22D3EE" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="progress-ring-track" cx="62" cy="62" r="52" />
+                    <circle id="dashboard-ring-fill" class="progress-ring-fill" cx="62" cy="62" r="52" />
+                  </svg>
+                  <div class="progress-ring-center">
+                    <span id="dashboard-ring-percent" class="ring-percent">0%</span>
+                    <span class="ring-label">Completed</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card glass-card">
+                <div class="stat-header">
+                  <span class="stat-label">Total Tasks</span>
+                  <span class="stat-icon stat-icon-purple" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                      <rect x="8" y="2" width="8" height="4" rx="1" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-total" class="stat-value">0</p>
+                <p class="stat-meta" id="stat-total-meta">Active workspace items</p>
+              </article>
+
+              <article class="stat-card glass-card">
+                <div class="stat-header">
+                  <span class="stat-label">Completed</span>
+                  <span class="stat-icon stat-icon-cyan" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-completed" class="stat-value">0</p>
+                <p class="stat-meta" id="stat-completed-meta">0% completion rate</p>
+              </article>
+
+              <article class="stat-card glass-card">
+                <div class="stat-header">
+                  <span class="stat-label">In Progress</span>
+                  <span class="stat-icon stat-icon-amber" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-inprogress" class="stat-value">0</p>
+                <p class="stat-meta" id="stat-inprogress-meta">Currently underway</p>
+              </article>
+
+              <article class="stat-card glass-card">
+                <div class="stat-header">
+                  <span class="stat-label">Overdue</span>
+                  <span class="stat-icon stat-icon-crimson" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                  </span>
+                </div>
+                <p id="stat-overdue" class="stat-value">0</p>
+                <p class="stat-meta" id="stat-overdue-meta">Needs immediate focus</p>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Today's Tasks</h3>
+                    <p class="panel-subtitle">Scheduled for completion today</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-jump-view="today">View All</button>
+                </div>
+                <div id="dashboard-today-list" class="task-compact-list"></div>
+              </section>
+
+              <section class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Upcoming Deadlines</h3>
+                    <p class="panel-subtitle">Next scheduled priorities</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-jump-view="upcoming">View All</button>
+                </div>
+                <div id="dashboard-upcoming-list" class="task-compact-list"></div>
+              </section>
+            </div>
+
+            <section class="glass-card panel-card chart-section">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Weekly Productivity</h3>
+                  <p class="panel-subtitle">Tasks scheduled vs. completed over the current 7-day window</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-swatch swatch-completed"></span>Completed</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-planned"></span>Planned</span>
+                </div>
+              </div>
+              <div class="canvas-wrap canvas-wrap-weekly">
+                <canvas id="dashboard-weekly-canvas"></canvas>
+              </div>
+            </section>
+          </section>
+
+          <!-- 2. MY TASKS VIEW -->
+          <section id="view-tasks" class="view-panel" aria-label="My Tasks">
+            <div class="glass-card filter-bar">
+              <div class="filter-search-group">
+                <label class="sr-only" for="tasks-search">Search tasks</label>
+                <input
+                  type="search"
+                  id="tasks-search"
+                  class="form-control"
+                  placeholder="Filter by title, description, or category..."
+                />
+              </div>
+
+              <div class="filter-selects">
+                <select id="filter-category" class="form-control" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+
+                <select id="filter-priority" class="form-control" aria-label="Filter by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="High">High Priority</option>
+                  <option value="Medium">Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+
+                <select id="filter-status" class="form-control" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="todo">To Do</option>
+                  <option value="inprogress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+
+                <select id="sort-tasks" class="form-control" aria-label="Sort tasks">
+                  <option value="due-asc">Due Date (Earliest)</option>
+                  <option value="due-desc">Due Date (Latest)</option>
+                  <option value="priority-desc">Priority (High to Low)</option>
+                  <option value="priority-asc">Priority (Low to High)</option>
+                  <option value="created-desc">Newest Created</option>
+                </select>
+
+                <button type="button" id="clear-filters-btn" class="btn btn-ghost btn-sm">Reset Filters</button>
+              </div>
+            </div>
+
+            <div class="list-meta-bar">
+              <p id="tasks-result-count" class="result-count">Showing 0 tasks</p>
+            </div>
+
+            <div id="my-tasks-list" class="task-list"></div>
+          </section>
+
+          <!-- 3. TODAY VIEW -->
+          <section id="view-today" class="view-panel" aria-label="Today's Focus">
+            <div class="glass-card section-banner">
+              <div>
+                <h2 class="section-heading">Today's Focus</h2>
+                <p id="today-date-subtitle" class="panel-subtitle"></p>
+              </div>
+              <div class="section-banner-actions">
+                <div class="today-progress-meta">
+                  <span id="today-progress-text" class="tabular-nums">0 of 0 completed</span>
+                  <div class="mini-progress-track">
+                    <div id="today-progress-fill" class="mini-progress-fill"></div>
+                  </div>
+                </div>
+                <button type="button" id="add-today-task-btn" class="btn btn-secondary btn-sm ripple-btn">
+                  Add for Today
+                </button>
+              </div>
+            </div>
+
+            <div id="today-tasks-list" class="task-list"></div>
+          </section>
+
+          <!-- 4. UPCOMING VIEW -->
+          <section id="view-upcoming" class="view-panel" aria-label="Upcoming Tasks">
+            <div class="glass-card section-banner">
+              <div>
+                <h2 class="section-heading">Upcoming Schedule</h2>
+                <p class="panel-subtitle">Chronological breakdown of overdue and future deadlines</p>
+              </div>
+            </div>
+            <div id="upcoming-groups" class="upcoming-groups"></div>
+          </section>
+
+          <!-- 5. CALENDAR VIEW -->
+          <section id="view-calendar" class="view-panel" aria-label="Monthly Calendar">
+            <div class="calendar-layout">
+              <div class="glass-card calendar-card">
+                <div class="calendar-header">
+                  <div class="calendar-title-wrap">
+                    <h2 id="calendar-month-label" class="section-heading">December 2026</h2>
+                  </div>
+                  <div class="calendar-nav-controls">
+                    <button type="button" id="cal-prev-btn" class="icon-btn" aria-label="Previous month">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6" />
+                      </svg>
+                    </button>
+                    <button type="button" id="cal-today-btn" class="btn btn-ghost btn-sm">Today</button>
+                    <button type="button" id="cal-next-btn" class="icon-btn" aria-label="Next month">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Sun</span>
+                  <span>Mon</span>
+                  <span>Tue</span>
+                  <span>Wed</span>
+                  <span>Thu</span>
+                  <span>Fri</span>
+                  <span>Sat</span>
+                </div>
+                <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Monthly task calendar"></div>
+              </div>
+
+              <aside class="glass-card calendar-agenda-card" aria-label="Selected Day Agenda">
+                <div class="panel-header">
+                  <div>
+                    <h3 id="calendar-selected-date-title" class="panel-title">Selected Date</h3>
+                    <p id="calendar-selected-date-count" class="panel-subtitle">0 tasks due</p>
+                  </div>
+                  <button type="button" id="cal-add-for-day-btn" class="btn btn-secondary btn-sm">Add Task</button>
+                </div>
+                <div id="calendar-day-tasks" class="task-compact-list"></div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- 6. KANBAN BOARD VIEW -->
+          <section id="view-kanban" class="view-panel" aria-label="Kanban Board">
+            <div class="kanban-board">
+              <div class="kanban-column glass-card" data-status="todo">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <span class="kanban-indicator indicator-todo" aria-hidden="true"></span>
+                    <h2 class="kanban-col-title">To Do</h2>
+                  </div>
+                  <span id="kanban-count-todo" class="kanban-count">0</span>
+                </div>
+                <div id="kanban-list-todo" class="kanban-dropzone" data-status="todo"></div>
+              </div>
+
+              <div class="kanban-column glass-card" data-status="inprogress">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <span class="kanban-indicator indicator-progress" aria-hidden="true"></span>
+                    <h2 class="kanban-col-title">In Progress</h2>
+                  </div>
+                  <span id="kanban-count-inprogress" class="kanban-count">0</span>
+                </div>
+                <div id="kanban-list-inprogress" class="kanban-dropzone" data-status="inprogress"></div>
+              </div>
+
+              <div class="kanban-column glass-card" data-status="completed">
+                <div class="kanban-col-header">
+                  <div class="kanban-col-title-group">
+                    <span class="kanban-indicator indicator-completed" aria-hidden="true"></span>
+                    <h2 class="kanban-col-title">Completed</h2>
+                  </div>
+                  <span id="kanban-count-completed" class="kanban-count">0</span>
+                </div>
+                <div id="kanban-list-completed" class="kanban-dropzone" data-status="completed"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. ANALYTICS VIEW -->
+          <section id="view-analytics" class="view-panel" aria-label="Productivity Analytics">
+            <div class="analytics-top-grid">
+              <article class="glass-card panel-card analytics-ring-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Overall Completion</h3>
+                    <p class="panel-subtitle">Workspace execution ratio</p>
+                  </div>
+                </div>
+                <div class="analytics-completion-body">
+                  <div class="progress-ring-container progress-ring-lg">
+                    <svg class="progress-ring" width="156" height="156" viewBox="0 0 156 156">
+                      <defs>
+                        <linearGradient id="analytics-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#8B5CF6" />
+                          <stop offset="100%" stop-color="#22D3EE" />
+                        </linearGradient>
+                      </defs>
+                      <circle class="progress-ring-track" cx="78" cy="78" r="64" />
+                      <circle id="analytics-ring-fill" class="progress-ring-fill analytics-fill" cx="78" cy="78" r="64" />
+                    </svg>
+                    <div class="progress-ring-center">
+                      <span id="analytics-ring-percent" class="ring-percent">0%</span>
+                      <span class="ring-label">Done</span>
+                    </div>
+                  </div>
+                  <div class="analytics-kpis" id="analytics-kpis"></div>
+                </div>
+              </article>
+
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Completed vs. Pending</h3>
+                    <p class="panel-subtitle">Task status distribution</p>
+                  </div>
+                </div>
+                <div class="donut-layout">
+                  <div class="canvas-wrap canvas-wrap-donut">
+                    <canvas id="analytics-donut-canvas"></canvas>
+                  </div>
+                  <div id="analytics-donut-legend" class="donut-legend"></div>
+                </div>
+              </article>
+            </div>
+
+            <div class="analytics-bottom-grid">
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Weekly Productivity</h3>
+                    <p class="panel-subtitle">Completed vs. planned tasks across the week</p>
+                  </div>
+                  <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-swatch swatch-completed"></span>Completed</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-planned"></span>Planned</span>
+                  </div>
+                </div>
+                <div class="canvas-wrap canvas-wrap-weekly">
+                  <canvas id="analytics-weekly-canvas"></canvas>
+                </div>
+              </article>
+
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Category Distribution</h3>
+                    <p class="panel-subtitle">Task breakdown and completion by category</p>
+                  </div>
+                </div>
+                <div id="analytics-categories-list" class="category-bars-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 8. SETTINGS VIEW -->
+          <section id="view-settings" class="view-panel" aria-label="Settings">
+            <div class="settings-grid">
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Appearance</h3>
+                    <p class="panel-subtitle">Customize your workspace visual theme</p>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <p class="setting-name">Color Theme</p>
+                    <p class="setting-desc">Switch between Midnight Dark and Crisp Light mode</p>
+                  </div>
+                  <div class="theme-segmented" role="group" aria-label="Theme selection">
+                    <button type="button" class="seg-btn active" data-theme-choice="dark">Dark</button>
+                    <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Custom Categories</h3>
+                    <p class="panel-subtitle">Add or remove personal task categories</p>
+                  </div>
+                </div>
+                <form id="add-category-form" class="inline-form">
+                  <label class="sr-only" for="new-category-input">New category name</label>
+                  <input
+                    type="text"
+                    id="new-category-input"
+                    class="form-control"
+                    placeholder="e.g. Fitness, Research, Finance"
+                    maxlength="24"
+                  />
+                  <button type="submit" class="btn btn-secondary ripple-btn">Add Category</button>
+                </form>
+                <div id="settings-categories-list" class="settings-categories-list"></div>
+              </article>
+
+              <article class="glass-card panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Data Management</h3>
+                    <p class="panel-subtitle">Manage locally stored tasks and workspace state</p>
+                  </div>
+                </div>
+                <div class="settings-actions-stack">
+                  <div class="setting-row">
+                    <div>
+                      <p class="setting-name">Clear Completed Tasks</p>
+                      <p class="setting-desc">Permanently remove all tasks marked as completed</p>
+                    </div>
+                    <button type="button" id="clear-completed-btn" class="btn btn-secondary">
+                      Clear Completed
+                    </button>
+                  </div>
+
+                  <div class="setting-divider"></div>
+
+                  <div class="setting-row">
+                    <div>
+                      <p class="setting-name">Reset Application Data</p>
+                      <p class="setting-desc">Delete all tasks and custom categories from this browser</p>
+                    </div>
+                    <button type="button" id="reset-data-btn" class="btn btn-danger">
+                      Reset All Data
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add / Edit Task Modal -->
+    <div id="task-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" hidden>
+      <div class="modal-dialog glass-card">
+        <div class="modal-header">
+          <h2 id="task-modal-title" class="modal-title">Create New Task</h2>
+          <button type="button" id="task-modal-close" class="icon-btn" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="task-form" class="modal-form" novalidate>
+          <input type="hidden" id="task-id-input" />
+
+          <div class="form-field">
+            <label for="task-title-input" class="form-label">Task Title <span class="required-mark">*</span></label>
+            <input
+              type="text"
+              id="task-title-input"
+              class="form-control"
+              placeholder="e.g. Finalize Q4 architecture review"
+              maxlength="120"
+              required
+            />
+            <p id="task-title-error" class="field-error" hidden>Please enter a task title.</p>
+          </div>
+
+          <div class="form-field">
+            <label for="task-desc-input" class="form-label">Description</label>
+            <textarea
+              id="task-desc-input"
+              class="form-control form-textarea"
+              rows="3"
+              placeholder="Add key deliverables, links, or notes..."
+              maxlength="500"
+            ></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="task-category-select" class="form-label">Category</label>
+              <select id="task-category-select" class="form-control"></select>
+              <div class="custom-cat-inline">
+                <input
+                  type="text"
+                  id="modal-custom-cat-input"
+                  class="form-control form-control-sm"
+                  placeholder="Or add custom category..."
+                  maxlength="24"
+                  aria-label="New custom category"
+                />
+                <button type="button" id="modal-add-cat-btn" class="btn btn-ghost btn-sm">Add</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="task-priority-select" class="form-label">Priority</label>
+              <select id="task-priority-select" class="form-control">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-field">
+              <label for="task-status-select" class="form-label">Status</label>
+              <select id="task-status-select" class="form-control">
+                <option value="todo">To Do</option>
+                <option value="inprogress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="task-date-input" class="form-label">Due Date</label>
+              <input type="date" id="task-date-input" class="form-control" />
+            </div>
+
+            <div class="form-field">
+              <label for="task-time-input" class="form-label">Due Time</label>
+              <input type="time" id="task-time-input" class="form-control" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="task-cancel-btn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="task-save-btn" class="btn btn-primary ripple-btn">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation Dialog Modal -->
+    <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+      <div class="modal-dialog modal-dialog-sm glass-card">
+        <div class="modal-header">
+          <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+          <button type="button" id="confirm-close-btn" class="icon-btn" aria-label="Close confirmation dialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <p id="confirm-modal-message" class="confirm-message">Are you sure you want to proceed?</p>
+        <div class="modal-footer">
+          <button type="button" id="confirm-cancel-btn" class="btn btn-ghost">Cancel</button>
+          <button type="button" id="confirm-accept-btn" class="btn btn-danger ripple-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
